@@ -20,16 +20,17 @@ import type { AuditEntry } from "./types";
 // NOT exported and NOT defined: updateAuditLog, deleteAuditLog, truncateAuditLogs
 
 export async function writeAuditLog(
-  entry: Omit<AuditEntry, "userId">,
+  entry: Omit<AuditEntry, "userId"> & { actorId?: string },
 ): Promise<void> {
   const headersList = await headers();
 
   // Pass the awaited headers so Better Auth can read the session cookies
-  const session = await auth.api.getSession({
-    headers: headersList,
-  });
-
+  const session = await auth.api
+    .getSession({ headers: headersList })
+    .catch(() => null);
   if (!session?.user) return;
+  const actorId = entry.actorId ?? session?.user?.id;
+  if (!actorId) return;
 
   await db.insert(auditLogs).values({
     id: crypto.randomUUID(),

@@ -57,10 +57,17 @@ export async function createLecture(
 
   const payload = data.data;
   // Fetch scholar to extract name prefix
-  const scholar = await db.query.scholars.findFirst({
-    where: eq(scholars.id, payload.scholarId),
-    columns: { name: true },
-  });
+  // const scholar = await db.query.scholars.findFirst({
+  //   where: eq(scholars.id, payload.scholarId),
+  //   columns: { name: true },
+  // });
+
+  const scholar = payload.scholarId
+    ? await db.query.scholars.findFirst({
+        where: eq(scholars.id, payload.scholarId),
+        columns: { name: true },
+      })
+    : null;
 
   const slug = await generateUniqueSlug({
     table: "lectures",
@@ -120,7 +127,14 @@ export async function updateLecture(
     };
   }
 
-  const { id, tagIds: _tags, ...rest } = data.data;
+  const {
+    id,
+    tagIds: _tags,
+    recordedAt,
+    scheduledAt,
+    publishedAt,
+    ...rest
+  } = data.data;
 
   const [before] = await db
     .select()
@@ -133,13 +147,15 @@ export async function updateLecture(
     .set({
       ...rest,
       updatedAt: new Date(),
-      recordedAt: data.data.recordedAt ? new Date(data.data.recordedAt) : null,
-      scheduledAt: data.data.scheduledAt
-        ? new Date(data.data.scheduledAt)
-        : null,
-      publishedAt: data.data.publishedAt
-        ? new Date(data.data.publishedAt)
-        : null,
+      ...(recordedAt !== undefined && {
+        recordedAt: recordedAt ? new Date(recordedAt) : null,
+      }),
+      ...(scheduledAt !== undefined && {
+        scheduledAt: scheduledAt ? new Date(scheduledAt) : null,
+      }),
+      ...(publishedAt !== undefined && {
+        publishedAt: publishedAt ? new Date(publishedAt) : null,
+      }),
     })
     .where(eq(lectures.id, id));
 

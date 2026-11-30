@@ -26,8 +26,8 @@ export async function trackLectureView(
   if (!data.success) return { ok: false };
 
   try {
-    // Upsert: same (lectureId, sessionId) pair only counts once
-    await db
+    // A (lecture, session) pair is only ever counted once
+    const inserted = await db
       .insert(lectureViews)
       .values({
         id: `lv_${nanoid(16)}`,
@@ -35,21 +35,22 @@ export async function trackLectureView(
         sessionId: data.data.sessionId,
         durationSecs: data.data.durationSecs ?? null,
       })
-      .onConflictDoUpdate({
+      .onConflictDoNothing({
         target: [lectureViews.lectureId, lectureViews.sessionId],
-        set: { durationSecs: data.data.durationSecs ?? null },
-      });
+      })
+      .returning({ id: lectureViews.id });
 
-    // Increment the denormalised view_count on the lecture row
-    // Cast to bigint via sql template to avoid integer overflow
+    if (inserted.length === 0) return { ok: true }; // already counted
+
     await db
       .update(lectures)
-      .set({ viewCount: sql`(${lectures.viewCount}::bigint + 1)::text` })
+      .set({ viewCount: sql`${lectures.viewCount} + 1` })
       .where(eq(lectures.id, data.data.lectureId));
 
     return { ok: true };
-  } catch {
-    // Analytics failures must never crash the page
+  } catch (e) {
+    // Never crash the page, but do log: a silent catch is why this went unnoticed
+    console.error("[trackLectureView]", e);
     return { ok: false };
   }
 }

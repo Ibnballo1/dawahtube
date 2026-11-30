@@ -15,7 +15,7 @@ import { RelatedLectures } from "@/features/lectures/components/server/RelatedLe
 import { LectureViewTracker } from "@/features/lectures/components/client/LectureViewTracker";
 import { LectureCardSkeleton, Skeleton } from "@shared/components/ui/skeleton";
 import { env } from "@core/config/env";
-import { trackView } from "@/shared/lib/track-view";
+// import { trackView } from "@/shared/lib/track-view";
 import {
   isBookmarked,
   recordLecturePlay,
@@ -43,7 +43,7 @@ export async function generateMetadata({
   const lecture = await getLectureBySlug(slug);
   if (!lecture) return { title: "Lecture not found" };
 
-  trackView("lecture", lecture.id); // ← add this line, no await
+  // trackView("lecture", lecture.id); // ← add this line, no await
 
   const scholarName = lecture.scholar
     ? [lecture.scholar.honorifics, lecture.scholar.name]
@@ -101,11 +101,11 @@ export default async function LectureDetailPage({
   ]);
 
   // 1. Increment public view counter
-  trackView("lecture", lecture.id);
+  // trackView("lecture", lecture.id);
 
   // 2. Record listening history if user is signed in
   if (session?.user) {
-    await recordLecturePlay(lecture.id, 0, false).catch(() => null);
+    await recordLecturePlay(lecture.id).catch(() => null);
   }
 
   // JSON-LD structured data for this lecture

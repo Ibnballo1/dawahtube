@@ -93,43 +93,49 @@ export const getScholarBySlug = unstable_cache(
 
 export const getScholarContent = unstable_cache(
   async (scholarId: string): Promise<ScholarContentResult> => {
-    const [lectureRows, articleRows] = await Promise.all([
-      db.query.lectures.findMany({
-        where: (l) =>
-          and(
-            eq(l.scholarId, scholarId),
-            eq(l.status, "published"),
-            isNull(l.deletedAt),
-          ),
-        orderBy: (l) => [desc(l.publishedAt)],
-        limit: 20,
-        with: {
-          category: { columns: { id: true, slug: true, name: true } },
-          thumbnailAsset: { columns: { publicUrl: true, altText: true } },
-          audioAsset: { columns: { id: true, durationSecs: true } },
-        },
-      }),
-      db.query.articles.findMany({
-        where: (a) =>
-          and(
-            eq(a.scholarId, scholarId),
-            eq(a.status, "published"),
-            isNull(a.deletedAt),
-          ),
-        orderBy: (a) => [desc(a.publishedAt)],
-        limit: 20,
-        with: {
-          category: { columns: { id: true, slug: true, name: true } },
-          coverAsset: { columns: { publicUrl: true, altText: true } },
-        },
-      }),
-    ]);
+    const lectureWhere = and(
+      eq(lectures.scholarId, scholarId),
+      eq(lectures.status, "published"),
+      isNull(lectures.deletedAt),
+    );
+
+    const articleWhere = and(
+      eq(articles.scholarId, scholarId),
+      eq(articles.status, "published"),
+      isNull(articles.deletedAt),
+    );
+
+    const [lectureRows, articleRows, lectureCountRows, articleCountRows] =
+      await Promise.all([
+        db.query.lectures.findMany({
+          where: lectureWhere,
+          orderBy: (l) => [desc(l.publishedAt)],
+          with: {
+            category: { columns: { id: true, slug: true, name: true } },
+            thumbnailAsset: { columns: { publicUrl: true, altText: true } },
+            audioAsset: { columns: { id: true, durationSecs: true } },
+          },
+        }),
+        db.query.articles.findMany({
+          where: articleWhere,
+          orderBy: (a) => [desc(a.publishedAt)],
+          with: {
+            category: { columns: { id: true, slug: true, name: true } },
+            coverAsset: { columns: { publicUrl: true, altText: true } },
+          },
+        }),
+        db.select({ value: count() }).from(lectures).where(lectureWhere),
+        db.select({ value: count() }).from(articles).where(articleWhere),
+      ]);
+
+    const totalLectures = lectureCountRows[0]?.value ?? 0;
+    const totalArticles = articleCountRows[0]?.value ?? 0;
 
     return {
       lectures: lectureRows as ScholarContentResult["lectures"],
       articles: articleRows as ScholarContentResult["articles"],
-      totalLectures: lectureRows.length,
-      totalArticles: articleRows.length,
+      totalLectures,
+      totalArticles,
     };
   },
   ["scholar-content"],

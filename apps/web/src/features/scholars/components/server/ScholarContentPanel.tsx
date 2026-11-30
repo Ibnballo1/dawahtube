@@ -14,18 +14,32 @@ import {
 import { eq, and, isNull, desc } from "drizzle-orm";
 import type { ScholarContentResult } from "../../types/scholar.types";
 
+const LECTURES_PER_PAGE = 12;
 interface ScholarContentPanelProps {
   content: ScholarContentResult;
   scholarSlug: string;
   scholarId: string;
+  currentPage?: number;
 }
 
 export async function ScholarContentPanel({
   content,
   scholarSlug,
   scholarId,
-}: ScholarContentPanelProps) {
+  currentPage = 1,
+}: ScholarContentPanelProps & { currentPage: number }) {
   const { lectures, articles, totalLectures, totalArticles } = content;
+
+  const totalLecturePages = Math.max(
+    1,
+    Math.ceil(lectures.length / LECTURES_PER_PAGE),
+  );
+  const safeLecturePage = Math.min(Math.max(1, currentPage), totalLecturePages);
+  const startIdx = (safeLecturePage - 1) * LECTURES_PER_PAGE;
+  const paginatedLectures = lectures.slice(
+    startIdx,
+    startIdx + LECTURES_PER_PAGE,
+  );
 
   const scholarSeries = await db
     .select({
@@ -142,15 +156,50 @@ export async function ScholarContentPanel({
                 </Link>
               ))}
             </div>
-            {totalLectures >= 20 && (
-              <div className="flex justify-center pt-4">
-                <Link
-                  href={`/lectures?scholar=${scholarSlug}`}
-                  className="text-sm text-primary-700 hover:text-primary-800 font-medium flex items-center gap-1 transition-colors"
-                >
-                  View all {totalLectures} lectures →
-                </Link>
-              </div>
+            {totalLecturePages > 1 && (
+              <nav
+                className="flex items-center justify-center gap-1 pt-4"
+                aria-label="Scholar lectures pagination"
+              >
+                {safeLecturePage > 1 && (
+                  <Link
+                    href={`/scholars/${scholarSlug}?page=${safeLecturePage - 1}`}
+                    className="inline-flex items-center justify-center min-w-[36px] h-9 px-3 rounded-lg text-sm font-medium text-ink-tertiary hover:bg-surface-subtle hover:text-ink-primary transition-colors"
+                  >
+                    Prev
+                  </Link>
+                )}
+
+                {Array.from({ length: totalLecturePages }, (_, i) => i + 1).map(
+                  (p) =>
+                    p === safeLecturePage ? (
+                      <span
+                        key={p}
+                        aria-current="page"
+                        className="inline-flex items-center justify-center min-w-[36px] h-9 px-3 rounded-lg text-sm font-medium bg-primary-700 text-white"
+                      >
+                        {p}
+                      </span>
+                    ) : (
+                      <Link
+                        key={p}
+                        href={`/scholars/${scholarSlug}?page=${p}`}
+                        className="inline-flex items-center justify-center min-w-[36px] h-9 px-3 rounded-lg text-sm font-medium text-ink-tertiary hover:bg-surface-subtle hover:text-ink-primary transition-colors"
+                      >
+                        {p}
+                      </Link>
+                    ),
+                )}
+
+                {safeLecturePage < totalLecturePages && (
+                  <Link
+                    href={`/scholars/${scholarSlug}?page=${safeLecturePage + 1}`}
+                    className="inline-flex items-center justify-center min-w-[36px] h-9 px-3 rounded-lg text-sm font-medium text-ink-tertiary hover:bg-surface-subtle hover:text-ink-primary transition-colors"
+                  >
+                    Next
+                  </Link>
+                )}
+              </nav>
             )}
           </div>
         ) : (

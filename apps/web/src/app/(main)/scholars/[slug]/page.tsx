@@ -54,10 +54,14 @@ export async function generateMetadata({
 
 export default async function ScholarProfilePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
   const { slug } = await params;
+  const { page: pageParam } = await searchParams;
+  const currentPage = Math.max(1, parseInt(pageParam ?? "1", 10) || 1);
   const scholar = await getScholarBySlug(slug);
   if (!scholar) notFound();
 
@@ -109,6 +113,7 @@ export default async function ScholarProfilePage({
               content={content}
               scholarSlug={slug}
               scholarId={scholar.id}
+              currentPage={currentPage}
             />
           </Suspense>
         </div>

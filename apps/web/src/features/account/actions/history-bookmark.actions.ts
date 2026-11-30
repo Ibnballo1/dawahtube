@@ -24,13 +24,12 @@ async function requireUser() {
 
 export async function recordLecturePlay(
   lectureId: string,
-  progressSecs: number = 0,
-  completed: boolean = false,
+  progressSecs?: number,
+  completed?: boolean,
 ): Promise<{ ok: boolean }> {
   try {
     const userId = await requireUser();
 
-    // Upsert — one row per user/lecture, updated on each play
     await db
       .insert(listeningHistory)
       .values({
@@ -38,15 +37,16 @@ export async function recordLecturePlay(
         userId,
         lectureId,
         playedAt: new Date(),
-        progressSecs,
-        completed,
+        progressSecs: progressSecs ?? 0,
+        completed: completed ?? false,
       })
       .onConflictDoUpdate({
         target: [listeningHistory.userId, listeningHistory.lectureId],
         set: {
           playedAt: new Date(),
-          progressSecs,
-          completed,
+          // Only overwrite progress when the caller actually reports it
+          ...(progressSecs !== undefined && { progressSecs }),
+          ...(completed !== undefined && { completed }),
         },
       });
 
