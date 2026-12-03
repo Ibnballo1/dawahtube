@@ -5,16 +5,20 @@ import type { Metadata } from "next";
 import {
   getScholarBySlug,
   getAllActiveScholarSlugs,
-  getScholarContent,
 } from "@features/scholars/queries/scholar.queries";
+import {
+  getScholarArticles,
+  getScholarLectures,
+  parsePage,
+} from "@features/scholars/queries/scholar-content.queries";
 import { ScholarProfileHeader } from "@features/scholars/components/server/ScholarProfileHeader";
 import { ScholarContentPanel } from "@features/scholars/components/server/ScholarContentPanel";
 import { Skeleton } from "@shared/components/ui/skeleton";
 import { env } from "@core/config/env";
 import { formatScholarName } from "@shared/lib/format";
 
+// ?tab=, ?lpage= and ?apage= make this page dynamic by nature
 export const dynamic = "force-dynamic";
-export const revalidate = 3600;
 
 export async function generateStaticParams() {
   const slugs = await getAllActiveScholarSlugs();
@@ -40,6 +44,8 @@ export async function generateMetadata({
     description:
       scholar.metaDescription ??
       `Lectures and articles by ${displayName} — upon the Qur'an and Sunnah.`,
+    // Paginated URLs all point at the plain profile as the canonical page
+    alternates: { canonical: `/scholars/${scholar.slug}` },
     openGraph: {
       title: displayName,
       description: scholar.metaDescription ?? undefined,
@@ -57,15 +63,22 @@ export default async function ScholarProfilePage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ tab?: string; lpage?: string; apage?: string }>;
 }) {
   const { slug } = await params;
-  const { page: pageParam } = await searchParams;
-  const currentPage = Math.max(1, parseInt(pageParam ?? "1", 10) || 1);
+  const sp = await searchParams;
+
   const scholar = await getScholarBySlug(slug);
   if (!scholar) notFound();
 
-  const content = await getScholarContent(scholar.id);
+  const [lectures, articles] = await Promise.all([
+    getScholarLectures(scholar.id, parsePage(sp.lpage)),
+    getScholarArticles(scholar.id, parsePage(sp.apage)),
+  ]);
+
+  const defaultTab =
+    sp.tab === "articles" || sp.tab === "series" ? sp.tab : "lectures";
+
   const displayName = formatScholarName(
     scholar.honorifics ?? null,
     scholar.name,
@@ -108,12 +121,12 @@ export default async function ScholarProfilePage({
               </div>
             }
           >
-            {/* Pass scholarId so ScholarContentPanel can fetch series */}
             <ScholarContentPanel
-              content={content}
-              scholarSlug={slug}
               scholarId={scholar.id}
-              currentPage={currentPage}
+              scholarSlug={slug}
+              lectures={lectures}
+              articles={articles}
+              defaultTab={defaultTab}
             />
           </Suspense>
         </div>

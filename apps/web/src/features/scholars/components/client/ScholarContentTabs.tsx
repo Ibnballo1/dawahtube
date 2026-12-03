@@ -1,89 +1,100 @@
 "use client";
 // src/features/scholars/components/client/ScholarContentTabs.tsx
+//
+// Tab switching is a CSS class toggle: every panel is in the DOM from the
+// start, so all content stays indexable and switching is instant.
+//
+// defaultTab comes from ?tab= on the server so a pagination link or a shared
+// URL lands on the right tab. If that tab is empty it falls back to the first
+// tab that has content.
 
 import { useState } from "react";
-import { cn } from "@shared/lib/utils";
 
-type TabId = "lectures" | "articles" | "series";
+export type ScholarTabId = "lectures" | "articles" | "series";
 
 interface ScholarContentTabsProps {
   totalLectures: number;
   totalArticles: number;
   totalSeries: number;
+  defaultTab?: ScholarTabId;
+  // [lectures panel, articles panel, series panel]
   children: [React.ReactNode, React.ReactNode, React.ReactNode];
 }
+
+const TAB_ORDER: ScholarTabId[] = ["lectures", "articles", "series"];
+
+const LABELS: Record<ScholarTabId, string> = {
+  lectures: "Lectures",
+  articles: "Articles",
+  series: "Series",
+};
 
 export function ScholarContentTabs({
   totalLectures,
   totalArticles,
   totalSeries,
+  defaultTab = "lectures",
   children,
 }: ScholarContentTabsProps) {
-  const tabs: Array<{ id: TabId; label: string; count: number }> = [
-    { id: "lectures", label: "Lectures", count: totalLectures },
-    { id: "articles", label: "Articles", count: totalArticles },
-    { id: "series", label: "Series", count: totalSeries },
-  ];
+  const counts: Record<ScholarTabId, number> = {
+    lectures: totalLectures,
+    articles: totalArticles,
+    series: totalSeries,
+  };
 
-  // Pick the first tab with content (> 0) as default, falling back to 'lectures'
-  const firstAvailableTab = tabs.find((tab) => tab.count > 0)?.id ?? "lectures";
-  const [activeTab, setActiveTab] = useState<TabId>(firstAvailableTab);
+  const firstVisible = TAB_ORDER.find((t) => counts[t] > 0) ?? "lectures";
+  const [activeTab, setActiveTab] = useState<ScholarTabId>(
+    counts[defaultTab] > 0 ? defaultTab : firstVisible,
+  );
 
   return (
-    <div className="flex flex-col">
+    // id is the target of the pagination links (#scholar-content), so changing
+    // page scrolls back to the top of the list, not to the top of the profile
+    <div id="scholar-content" className="flex flex-col gap-6 scroll-mt-28">
       <div
         role="tablist"
         aria-label="Scholar content"
         className="flex gap-1 border-b border-border-default"
       >
-        {tabs.map((tab) => {
-          // Check if tab.count is valid before rendering
-          if (!tab.count || tab.count === 0) return null;
+        {TAB_ORDER.map((id) => {
+          if (counts[id] === 0) return null;
+          const active = activeTab === id;
 
           return (
             <button
-              key={tab.id}
+              key={id}
+              type="button"
               role="tab"
-              id={`tab-${tab.id}`}
-              aria-selected={activeTab === tab.id}
-              aria-controls={`tab-panel-${tab.id}`}
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                "flex items-center gap-2 px-4 py-3 text-sm font-medium",
-                "border-b-2 -mb-px transition-colors duration-fast",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2",
-                activeTab === tab.id
+              id={`tab-${id}`}
+              aria-selected={active}
+              aria-controls={`tab-panel-${id}`}
+              onClick={() => setActiveTab(id)}
+              className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 -mb-px transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2 ${
+                active
                   ? "border-primary-700 text-primary-700"
-                  : "border-transparent text-ink-tertiary hover:text-ink-primary hover:border-border-emphasis",
-              )}
+                  : "border-transparent text-ink-tertiary hover:text-ink-primary hover:border-border-emphasis"
+              }`}
             >
-              {tab.label}
+              {LABELS[id]}
               <span
-                className={cn(
-                  "inline-flex items-center justify-center min-w-[20px] h-5 px-1.5",
-                  "rounded-full text-xs font-semibold tabular-nums",
-                  activeTab === tab.id
+                className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-semibold tabular-nums ${
+                  active
                     ? "bg-primary-100 text-primary-700"
-                    : "bg-surface-muted text-ink-muted",
-                )}
+                    : "bg-surface-muted text-ink-muted"
+                }`}
               >
-                {tab.count}
+                {counts[id].toLocaleString()}
               </span>
             </button>
           );
         })}
       </div>
 
-      {/* Tab panels */}
-      <div className={activeTab === "lectures" ? "block" : "hidden"}>
-        {children[0]}
-      </div>
-      <div className={activeTab === "articles" ? "block" : "hidden"}>
-        {children[1]}
-      </div>
-      <div className={activeTab === "series" ? "block" : "hidden"}>
-        {children[2]}
-      </div>
+      {TAB_ORDER.map((id, i) => (
+        <div key={id} className={activeTab === id ? "block" : "hidden"}>
+          {children[i]}
+        </div>
+      ))}
     </div>
   );
 }
