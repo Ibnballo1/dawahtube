@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import auth from "@core/auth/config";
-import { getUserPermissions } from "@core/auth/guard";
+import { getUserPermissions, getUserRole } from "@core/auth/guard";
 import { AdminSidebar } from "@features/admin/components/client/AdminSidebar";
 
 export const dynamic = "force-dynamic";
@@ -25,10 +25,13 @@ export default async function AdminLayout({
   }
 
   // ── 2. Role check ─────────────────────────────────────────────────────────
-  const role = session.user.role as string | undefined;
-  if (!role || !ADMIN_ROLES.has(role)) {
-    redirect("/403");
-  }
+  // const role = session.user.role as string | undefined;
+  // if (!role || !ADMIN_ROLES.has(role)) {
+  //   redirect("/403");
+  // }
+
+  const role = await getUserRole(session.user.id); // replaces session.user.role
+  if (!ADMIN_ROLES.has(role)) redirect("/403");
 
   // ── 3. Load user permissions (passed to sidebar for conditional nav) ──────
   const permissions = await getUserPermissions(session.user.id);

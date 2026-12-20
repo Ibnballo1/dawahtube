@@ -8,6 +8,8 @@ import { AdminPagination } from "../lectures/page";
 import { Badge } from "@shared/components/ui/badge";
 import { formatDate } from "@shared/lib/format";
 import { AssignRoleButton } from "@features/admin/components/client/AssignRoleButton";
+import { requirePermission } from "@core/auth/guard";
+import { PERMISSIONS } from "@core/auth/permissions";
 
 export const metadata: Metadata = { title: "Manage Users" };
 export const dynamic = "force-dynamic";
@@ -16,7 +18,8 @@ interface PageProps {
   searchParams: Promise<{ page?: string }>;
 }
 
-type AssignableRole = "reader" | "admin" | "super_admin" | "editor";
+type AssignableRole =
+  "reader" | "recorder" | "editor" | "admin" | "super_admin";
 
 export default async function AdminUsersPage({ searchParams }: PageProps) {
   // Extra check: only super_admin can view user management
@@ -28,6 +31,11 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
   if (role !== "super_admin") {
     redirect("/admin");
   }
+  //    The cached session role is no longer used for this decision.
+  const allowed = await requirePermission(PERMISSIONS.USER_MANAGE)
+    .then(() => true)
+    .catch(() => false);
+  if (!allowed) redirect("/admin");
 
   const params = await searchParams;
   const result = await getAdminUsers({
@@ -69,13 +77,25 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
           <tbody className="divide-y divide-border-subtle">
             {result.users.map((user) => {
               const rawRole = user.role;
-              const currentRole: AssignableRole =
-                rawRole === "reader" ||
-                rawRole === "admin" ||
-                rawRole === "super_admin" ||
-                rawRole === "editor"
-                  ? rawRole
-                  : "reader";
+              const KNOWN_ROLES: AssignableRole[] = [
+                "reader",
+                "recorder",
+                "editor",
+                "admin",
+                "super_admin",
+              ];
+              const currentRole: AssignableRole = KNOWN_ROLES.includes(
+                rawRole as AssignableRole,
+              )
+                ? (rawRole as AssignableRole)
+                : "reader";
+              // const currentRole: AssignableRole =
+              //   rawRole === "reader" ||
+              //   rawRole === "admin" ||
+              //   rawRole === "super_admin" ||
+              //   rawRole === "editor"
+              //     ? rawRole
+              //     : "reader";
               const isCurrentUser = user.id === session?.user?.id;
 
               return (
@@ -102,7 +122,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
 
                   {/* Role */}
                   <td className="px-4 py-3 hidden sm:table-cell">
-                    <RoleBadge role={currentRole} />
+                    <RoleBadge role={user.role ?? "reader"} />
                   </td>
 
                   {/* Joined */}
@@ -155,6 +175,7 @@ function RoleBadge({ role }: { role: string }) {
     admin: { variant: "primary", label: "Admin" },
     editor: { variant: "default", label: "Editor" },
     reader: { variant: "default", label: "Reader" },
+    recorder: { variant: "default", label: "Recorder" },
   };
   const { variant, label } = config[role] ?? {
     variant: "default",

@@ -100,7 +100,7 @@ const NAV_ITEMS: NavItem[] = [
   {
     label: "Pending Recordings",
     href: "/admin/pending-recordings",
-    permission: PERMISSIONS.LECTURE_CREATE,
+    permission: PERMISSIONS.RECORDING_REVIEW,
     icon: MicIcon,
   },
 

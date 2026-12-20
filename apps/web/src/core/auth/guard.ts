@@ -87,3 +87,11 @@ export async function requireRole(...allowedRoles: string[]): Promise<void> {
     );
   }
 }
+
+export async function getUserRole(userId: string): Promise<string> {
+  const row = await db.query.user.findFirst({
+    where: eq(user.id, userId),
+    columns: { role: true },
+  });
+  return row?.role ?? "reader";
+}
