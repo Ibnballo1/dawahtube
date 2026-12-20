@@ -2,7 +2,7 @@ import { type NextRequest } from "next/server";
 import { db } from "@core/database/client";
 import { listeningHistory } from "@core/database/schema";
 import { eq } from "drizzle-orm";
-import { ok, err, withCors, OPTIONS } from "../../_helpers";
+import { ok, err, withCors, OPTIONS } from "../../../_helpers";
 import { authedUser } from "../_common";
 import { loadHistory } from "../_queries";
 

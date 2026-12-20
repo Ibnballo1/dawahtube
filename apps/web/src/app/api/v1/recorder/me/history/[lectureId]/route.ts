@@ -4,7 +4,7 @@ import { nanoid } from "nanoid";
 import { db } from "@core/database/client";
 import { listeningHistory, lectures } from "@core/database/schema";
 import { and, eq, isNull, lt } from "drizzle-orm";
-import { ok, err, withCors, OPTIONS } from "../../../_helpers";
+import { ok, err, withCors, OPTIONS } from "../../../../_helpers";
 import { authedUser, clientDate } from "../../_common";
 
 export { OPTIONS };

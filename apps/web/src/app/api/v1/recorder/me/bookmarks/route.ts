@@ -1,5 +1,5 @@
 import { type NextRequest } from "next/server";
-import { ok, err, withCors, OPTIONS } from "../../_helpers";
+import { ok, err, withCors, OPTIONS } from "../../../_helpers";
 import { authedUser } from "../_common";
 import { loadBookmarks } from "../_queries";
 

@@ -1,5 +1,5 @@
 import { type NextRequest, type NextResponse } from "next/server";
-import { requireAuth, withCors } from "../_helpers";
+import { requireAuth, withCors } from "../../_helpers";
 import { rateLimit } from "@/core/ratelimit/client";
 import { NextResponse as NR } from "next/server";
 
