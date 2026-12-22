@@ -2,6 +2,7 @@ import type { LectureSummary } from "@/lib/api/types";
 
 export interface QueueTrack {
   lectureId: string;
+  slug?: string;
   title: string;
   scholarName: string | null;
   artworkUrl: string | null;
@@ -24,6 +25,7 @@ export function toQueueTrack(
 ): QueueTrack {
   return {
     lectureId: lecture.id,
+    slug: lecture.slug,
     title: lecture.title,
     scholarName: lecture.scholar?.name ?? null,
     artworkUrl: lecture.thumbnail ?? null,

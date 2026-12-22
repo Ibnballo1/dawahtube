@@ -27,6 +27,7 @@ export function episodeToLazyQueueTrack(
 ): QueueTrack {
   return {
     lectureId: episode.id,
+    slug: episode.slug,
     title: episode.title,
     scholarName,
     artworkUrl: resolveImageUrl(episode.thumbnail, DEFAULT_IMAGES.lecture),

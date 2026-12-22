@@ -50,6 +50,7 @@ export function toLazyQueueTrack(
 ): QueueTrack & { resolveSource: () => Promise<string | null> } {
   return {
     lectureId: lecture.id,
+    slug: lecture.slug,
     title: lecture.title,
     scholarName: lecture.scholar?.displayName ?? null,
     artworkUrl: resolveImageUrl(lecture.thumbnail, DEFAULT_IMAGES.lecture),

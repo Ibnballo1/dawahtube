@@ -10,6 +10,7 @@ import { SpeedSelector } from "@/features/player/components/SpeedSelector";
 import { SleepTimerSheet } from "@/features/player/components/SleepTimerSheet";
 import { ArtworkImage } from "@/components/ui/ArtworkImage";
 import { DEFAULT_IMAGES } from "@/lib/assets/defaultImages";
+import { ShareButton } from "@/features/share/components/ShareButton";
 
 function formatTime(secs: number) {
   const m = Math.floor(secs / 60);
@@ -166,6 +167,14 @@ export default function FullPlayerScreen() {
             onClose={() => setShowBookmarkSheet(false)}
           />
         )}
+        <ShareButton
+          lectureId={player.currentTrack.lectureId}
+          slug={player.currentTrack.slug}
+          title={player.currentTrack.title}
+          scholarName={player.currentTrack.scholarName}
+          atSecs={player.positionSecs}
+          offerTimestamp
+        />
 
         <Pressable
           onPress={() => setShowSleepSheet(true)}

@@ -29,6 +29,7 @@ import { timestampBookmarksFor } from "@/features/bookmarks/store/bookmarksStore
 import { formatTime } from "@/lib/format/time";
 import { ArtworkImage } from "@/components/ui/ArtworkImage";
 import { DEFAULT_IMAGES } from "@/lib/assets/defaultImages";
+import { ShareButton } from "@/features/share/components/ShareButton";
 
 export default function LectureScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -113,6 +114,12 @@ export default function LectureScreen() {
           <DownloadButton
             lecture={toDownloadable(data)}
             sourceUrl={resolved?.kind === "remote" ? resolved.url : null}
+          />
+          <ShareButton
+            lectureId={data.id}
+            slug={data.slug}
+            title={data.title}
+            scholarName={data.scholar?.displayName ?? null}
           />
         </View>
         {data.scholar && (

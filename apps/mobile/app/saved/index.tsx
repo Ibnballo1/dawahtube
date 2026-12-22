@@ -10,6 +10,7 @@ import { ArtworkImage } from "@/components/ui/ArtworkImage";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { DEFAULT_IMAGES } from "@/lib/assets/defaultImages";
 import { formatTime } from "@/lib/format/time";
+import { ShareButton } from "@/features/share/components/ShareButton";
 
 type Tab = "lectures" | "notes";
 
@@ -113,7 +114,8 @@ export default function SavedScreen() {
               accessibilityLabel={`${item.lectureTitle} at ${formatTime(item.timestampSecs)}`}
               className="flex-row items-center bg-card rounded-xl p-3 mb-3 mx-4"
             >
-              <View className="flex-1">
+              {/* <View className="flex-1"> */}
+              <View className="flex-row items-center ml-3 gap-4">
                 <Text className="text-text" numberOfLines={1}>
                   {item.lectureTitle}
                 </Text>
@@ -125,6 +127,12 @@ export default function SavedScreen() {
                     {item.note}
                   </Text>
                 )}
+                <ShareButton
+                  lectureId={item.lectureId}
+                  title={item.lectureTitle}
+                  scholarName={null}
+                  atSecs={item.timestampSecs}
+                />
               </View>
               <Pressable
                 onPress={() => removeTimestampBookmark(item.id)}
