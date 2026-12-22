@@ -154,9 +154,17 @@ export default function FullPlayerScreen() {
           onPress={() => setShowBookmarkSheet(true)}
           accessibilityRole="button"
           accessibilityLabel="Add bookmark at current position"
-          className="items-center mt-3"
+          className="flex-row justify-center items-center gap-3 mt-3"
         >
           <Ionicons name="bookmark-outline" size={22} color="#F8FAFC" />
+          <ShareButton
+            lectureId={player.currentTrack.lectureId}
+            slug={player.currentTrack.slug}
+            title={player.currentTrack.title}
+            scholarName={player.currentTrack.scholarName}
+            atSecs={player.positionSecs}
+            offerTimestamp
+          />
         </Pressable>
 
         {showBookmarkSheet && (
@@ -167,14 +175,6 @@ export default function FullPlayerScreen() {
             onClose={() => setShowBookmarkSheet(false)}
           />
         )}
-        <ShareButton
-          lectureId={player.currentTrack.lectureId}
-          slug={player.currentTrack.slug}
-          title={player.currentTrack.title}
-          scholarName={player.currentTrack.scholarName}
-          atSecs={player.positionSecs}
-          offerTimestamp
-        />
 
         <Pressable
           onPress={() => setShowSleepSheet(true)}
