@@ -172,6 +172,7 @@ export async function approveRecording(
           scholarId: rec.scholarId ?? null,
           speakerName: rec.speakerName ?? null,
           audioAssetId,
+          categoryId: rec.categoryId ?? null,
           durationSecs,
           status: "draft", // never auto-publish
           allowDownload: true,

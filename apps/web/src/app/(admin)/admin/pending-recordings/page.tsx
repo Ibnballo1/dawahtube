@@ -211,6 +211,13 @@ function RecordingCard({
         <Field label="Recorded on">
           {r.recordedOn ? formatDate(r.recordedOn) : "—"}
         </Field>
+        <Field label="Series">
+          {r.seriesTitle ?? "—"}
+          {r.seriesTitle && r.episodeNumber
+            ? ` · Episode ${r.episodeNumber}`
+            : ""}
+        </Field>
+        <Field label="Category">{r.categoryName ?? "—"}</Field>
         <Field label="Venue">{r.venue ?? "—"}</Field>
         <Field label="Device">
           {[r.deviceModel, r.appVersion && `app ${r.appVersion}`]

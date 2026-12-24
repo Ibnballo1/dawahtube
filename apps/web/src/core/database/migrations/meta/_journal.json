@@ -64,6 +64,13 @@
       "when": 1798009231361,
       "tag": "0008_overjoyed_terrax",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798143224385,
+      "tag": "0009_square_cyclops",
+      "breakpoints": true
     }
   ]
 }

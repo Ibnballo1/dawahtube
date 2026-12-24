@@ -13,7 +13,7 @@ import {
 import { scholars } from "./scholars";
 import { user } from "./auth";
 import { mediaAssets } from "./media-assets";
-import { lectures } from "./lectures";
+import { lectureCategories, lectures, series } from "./lectures";
 
 // Status values in use today: 'pending' | 'approved' | 'rejected'.
 // ('uploaded' | 'processing' | 'failed' arrive if a processing worker is added.)
@@ -26,6 +26,13 @@ export const pendingRecordings = pgTable(
     // Foreign keys now declared to match the database, so drizzle-kit
     // does not propose dropping them.
     scholarId: text("scholar_id").references(() => scholars.id, {
+      onDelete: "set null",
+    }),
+    seriesId: text("series_id").references(() => series.id, {
+      onDelete: "set null",
+    }),
+    episodeNumber: integer("episode_number"),
+    categoryId: text("category_id").references(() => lectureCategories.id, {
       onDelete: "set null",
     }),
     recordedBy: text("recorded_by").references(() => user.id, {
@@ -85,6 +92,14 @@ export const pendingRecordingsRelations = relations(
     scholar: one(scholars, {
       fields: [pendingRecordings.scholarId],
       references: [scholars.id],
+    }),
+    series: one(series, {
+      fields: [pendingRecordings.seriesId],
+      references: [series.id],
+    }),
+    category: one(lectureCategories, {
+      fields: [pendingRecordings.categoryId],
+      references: [lectureCategories.id],
     }),
     // Named `recorder`, not `recordedBy`: a relation with the same name as a
     // column overwrites the column value (the id) in query results.

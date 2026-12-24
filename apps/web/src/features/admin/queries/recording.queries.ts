@@ -10,6 +10,8 @@ import { db } from "@core/database/client";
 import { pendingRecordings } from "@core/database/schema";
 import { createPresignedRead } from "@core/storage/presign";
 import type { BucketName } from "@core/storage/r2-client";
+import { inArray } from "drizzle-orm";
+import { lectureCategories, series } from "@core/database/schema";
 
 export type RecordingTab = "pending" | "approved" | "rejected";
 
@@ -61,6 +63,30 @@ export async function listRecordings(tab: RecordingTab) {
     },
   });
 
+  const seriesIds = [
+    ...new Set(rows.map((r) => r.seriesId).filter((v): v is string => !!v)),
+  ];
+  const categoryIds = [
+    ...new Set(rows.map((r) => r.categoryId).filter((v): v is string => !!v)),
+  ];
+
+  const [seriesRows, categoryRows] = await Promise.all([
+    seriesIds.length
+      ? db
+          .select({ id: series.id, title: series.title })
+          .from(series)
+          .where(inArray(series.id, seriesIds))
+      : Promise.resolve([] as Array<{ id: string; title: string }>),
+    categoryIds.length
+      ? db
+          .select({ id: lectureCategories.id, name: lectureCategories.name })
+          .from(lectureCategories)
+          .where(inArray(lectureCategories.id, categoryIds))
+      : Promise.resolve([] as Array<{ id: string; name: string }>),
+  ]);
+  const seriesTitle = new Map(seriesRows.map((s) => [s.id, s.title]));
+  const categoryName = new Map(categoryRows.map((c) => [c.id, c.name]));
+
   // Short-lived signed URL so the reviewer can listen before approving.
   // Works whether the bucket is public or private.
   return Promise.all(
@@ -77,7 +103,16 @@ export async function listRecordings(tab: RecordingTab) {
           previewUrl = null;
         }
       }
-      return { ...row, previewUrl };
+      return {
+        ...row,
+        previewUrl,
+        seriesTitle: row.seriesId
+          ? (seriesTitle.get(row.seriesId) ?? null)
+          : null,
+        categoryName: row.categoryId
+          ? (categoryName.get(row.categoryId) ?? null)
+          : null,
+      };
     }),
   );
 }

@@ -8,6 +8,9 @@
 //   scholarId?: string,             // either scholarId or speakerName is required
 //   speakerName?: string,
 //   title?: string,
+//   seriesId?: string,              // a published series from /recorder/reference
+//   episodeNumber?: number,         // needs seriesId
+//   categoryId?: string,            // an active category from /recorder/reference
 //   language?: "en" | "ar" | "ha" | "yo" | "fr",
 //   recordedOn?: "YYYY-MM-DD",
 //   venue?: string,
@@ -32,9 +35,11 @@ import { nanoid } from "nanoid";
 import { revalidatePath } from "next/cache";
 import { db } from "@core/database/client";
 import {
+  lectureCategories,
   mediaAssets,
   pendingRecordings,
   scholars,
+  series,
 } from "@core/database/schema";
 import { writeAuditLog } from "@core/audit/logger";
 import { rateLimit } from "@core/ratelimit/client";
@@ -60,6 +65,9 @@ const bodySchema = z.object({
   scholarId: z.string().min(1).max(64).optional(),
   speakerName: z.string().trim().min(1).max(255).optional(),
   title: z.string().trim().max(255).optional(),
+  seriesId: z.string().min(1).max(64).optional(),
+  episodeNumber: z.number().int().min(1).max(999).optional(),
+  categoryId: z.string().min(1).max(64).optional(),
   language: z.enum(["en", "ar", "ha", "yo", "fr"]).optional(),
   recordedOn: z
     .string()
@@ -84,8 +92,13 @@ function isValidRecordedOn(value: string): boolean {
 }
 
 export async function POST(req: NextRequest) {
-  const rl = await rateLimit("api", req);
-  if (!rl.ok) return rl.response!;
+  // Fail open: a limiter outage should not block a recorder from submitting
+  try {
+    const rl = await rateLimit("api", req);
+    if (!rl.ok) return rl.response!;
+  } catch (e) {
+    console.warn("[recorder/recordings] rate limit skipped:", e);
+  }
 
   const session = await requireRecorder(req);
   if (session instanceof NextResponse) return withCors(session);
@@ -111,6 +124,11 @@ export async function POST(req: NextRequest) {
   if (!b.scholarId && !b.speakerName) {
     return withCors(err("Choose a scholar or enter the speaker's name", 400));
   }
+  if (b.episodeNumber !== undefined && !b.seriesId) {
+    return withCors(
+      err("Choose a series before setting an episode number", 400),
+    );
+  }
   if (
     b.trimStartMs !== undefined &&
     b.trimEndMs !== undefined &&
@@ -123,7 +141,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    // ── Scholar must exist and be active ──────────────────────────────────────
+    // ── Scholar, series and category must exist and be usable ─────────────────
     if (b.scholarId) {
       const scholar = await db.query.scholars.findFirst({
         where: and(
@@ -134,6 +152,29 @@ export async function POST(req: NextRequest) {
         columns: { id: true },
       });
       if (!scholar) return withCors(err("Scholar not found", 400));
+    }
+
+    if (b.seriesId) {
+      const found = await db.query.series.findFirst({
+        where: and(
+          eq(series.id, b.seriesId),
+          eq(series.status, "published"),
+          isNull(series.deletedAt),
+        ),
+        columns: { id: true },
+      });
+      if (!found) return withCors(err("Series not found", 400));
+    }
+
+    if (b.categoryId) {
+      const category = await db.query.lectureCategories.findFirst({
+        where: and(
+          eq(lectureCategories.id, b.categoryId),
+          eq(lectureCategories.isActive, true),
+        ),
+        columns: { id: true },
+      });
+      if (!category) return withCors(err("Category not found", 400));
     }
 
     // ── The asset must be this recorder's upload for this submission ──────────
@@ -184,6 +225,9 @@ export async function POST(req: NextRequest) {
         title: b.title ?? null,
         scholarId: b.scholarId ?? null,
         speakerName: b.speakerName ?? null,
+        seriesId: b.seriesId ?? null,
+        episodeNumber: b.episodeNumber ?? null,
+        categoryId: b.categoryId ?? null,
         recordedBy: userId,
         audioAssetId: asset.id,
         durationSecs: b.durationSecs ?? asset.durationSecs ?? null,
