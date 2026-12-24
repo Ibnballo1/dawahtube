@@ -57,6 +57,13 @@
       "when": 1796071603770,
       "tag": "0007_condemned_whirlwind",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798009231361,
+      "tag": "0008_overjoyed_terrax",
+      "breakpoints": true
     }
   ]
 }

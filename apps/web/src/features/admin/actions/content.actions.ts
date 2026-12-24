@@ -156,6 +156,9 @@ export async function updateLecture(
       ...(publishedAt !== undefined && {
         publishedAt: publishedAt ? new Date(publishedAt) : null,
       }),
+      ...(rest.status === "published" &&
+        !before?.publishedAt &&
+        !publishedAt && { publishedAt: new Date() }),
     })
     .where(eq(lectures.id, id));
 

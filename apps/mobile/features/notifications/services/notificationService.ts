@@ -26,6 +26,10 @@ export async function configureAndroidChannel() {
     name: "Daily Reminder",
     importance: Notifications.AndroidImportance.DEFAULT,
   });
+  await Notifications.setNotificationChannelAsync("new-lectures", {
+    name: "New lectures",
+    importance: Notifications.AndroidImportance.DEFAULT,
+  });
 }
 
 export async function scheduleDailyReminder(hour: number, minute: number) {
