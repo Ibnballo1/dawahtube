@@ -13,6 +13,7 @@ import { useBookmarksStore } from "@/features/bookmarks/store/bookmarksStore";
 import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
 import { SyncManager } from "@/features/sync/components/SyncManager";
+import { PushRegistrar } from "@/features/notifications/components/PushRegistrar";
 
 export default function RootLayout() {
   useEffect(() => {
@@ -38,6 +39,7 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <SafeAreaProvider>
         <SyncManager />
+        <PushRegistrar />
         <StatusBar style="light" />
         <OfflineBanner />
         <Stack screenOptions={{ headerShown: false }}>

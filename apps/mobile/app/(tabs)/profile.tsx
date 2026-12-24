@@ -5,6 +5,7 @@ import { useSession } from "@/features/auth/hooks/useSession";
 import { signOut } from "@/features/auth/services/authActions";
 import { useBookmarksStore } from "@/features/bookmarks/store/bookmarksStore";
 import { DailyReminderSettings } from "@/features/notifications/components/DailyReminderSettings";
+import { NewLectureAlertsSettings } from "@/features/notifications/components/NewLectureAlertSettings";
 
 function LibraryCard() {
   const savedCount = useBookmarksStore(
@@ -59,6 +60,7 @@ export default function ProfileScreen() {
         </View>
         <View className="mt-4 w-full">
           <DailyReminderSettings />
+          <NewLectureAlertsSettings />
         </View>
       </View>
     );
@@ -106,8 +108,9 @@ export default function ProfileScreen() {
         </Pressable>
       </View>
 
-      <View className="mt-4">
+      <View className="gap-4">
         <DailyReminderSettings />
+        <NewLectureAlertsSettings />
       </View>
 
       <Pressable

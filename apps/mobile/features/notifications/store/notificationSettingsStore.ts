@@ -1,7 +1,7 @@
 import { create } from "zustand";
-import { MMKV } from "react-native-mmkv";
+import { createMMKV } from "react-native-mmkv";
 
-const storage = new MMKV({ id: "dawahtube-notifications" });
+const storage = createMMKV({ id: "dawahtube-notifications" });
 const KEY = "settings";
 
 export interface NotificationSettings {

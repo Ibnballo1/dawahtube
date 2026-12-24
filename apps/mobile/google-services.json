@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "145337737086",
+    "project_id": "dawahtube",
+    "storage_bucket": "dawahtube.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:145337737086:android:6a822f1445ebd3feed1d2f",
+        "android_client_info": {
+          "package_name": "com.ibnballo.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCADudDw8FuLVjFU3rGC0FbZB-LchBaDsM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

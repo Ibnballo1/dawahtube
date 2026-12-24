@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# firebase keys
+dawahtube-firebase-adminsdk-fbsvc-6b99d8a1b9.json
